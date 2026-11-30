@@ -10,6 +10,13 @@ The customer storefront takes cues from grocery delivery apps such as [Swiggy In
   <img src="docs/assets/bolovyapaari-flow.svg" alt="Animated Bolovyapaari customer, kirana and distributor workflow" width="900" />
 </p>
 
+
+## System architecture
+
+The architecture connects the customer, shopkeeper and distributor experiences to customer commerce, voice input, wholesale replenishment, role/session checks, activity logging and PostgreSQL persistence.
+
+See the [editable system architecture diagram](docs/architecture.md) (Mermaid, rendered directly by GitHub).
+
 ## Features in the current prototype
 
 - Separate customer, kirana shopkeeper and distributor views with server-validated role sessions.
