@@ -1,179 +1,180 @@
-<!-- Animated project identity: external SVGs need internet access. -->
-<div align="center">
-<img src="https://capsule-render.vercel.app/api?type=waving&height=220&color=0:0F766E,50:0D9488,100:164E63&text=BOLOVYAPAARI&fontColor=FFFFFF&fontSize=52&fontAlignY=38&desc=Customer%20%C3%97%20Kirana%20%C3%97%20Distributor&descAlignY=58&descSize=19&animation=fadeIn" width="100%" alt="Bolovyapaari animated banner"/>
-<br/>
-<img src="https://readme-typing-svg.demolab.com?font=Space+Grotesk&weight=600&size=22&pause=1200&color=0D9488&center=true&vCenter=true&width=760&lines=Voice-first+commerce+for+neighbourhood+businesses;Speak+naturally.+Order+simply.;Connecting+customers%2C+kiranas+and+distributors." alt="Animated project tagline"/>
-<br/><br/>
-<strong>A voice-first commerce concept designed around the way neighbourhood businesses communicate.</strong>
-<br/><br/>
-<a href="docs/PRODUCT_OVERVIEW.md">Product</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/ROADMAP.md">Roadmap</a> · <a href="docs/GO_TO_MARKET.md">Go-to-Market</a> · <a href="docs/DEPENDENCIES_AND_RISKS.md">Dependencies & Risks</a>
-</div>
+# Bolovyapaari
 
----
+**India’s voice-first local commerce network** connects neighbourhood customers, kirana stores and distributors through one shared grocery and replenishment workflow.
 
-## The idea
+This repository currently contains a working, Docker-first demonstration prototype. It starts in local demo mode and does not require API keys, hosted services, payment credentials or a real `.env` file.
 
-A neighbourhood kirana store is more than a place to buy groceries. It is a local network of customers, shopkeepers and distributors that runs on trust, familiarity and fast communication.
+The customer storefront takes cues from grocery delivery apps such as [Swiggy Instamart](https://www.swiggy.com/instamart/) and [Blinkit](https://blinkit.com/): searchable essentials, category browsing, clear stock and pricing, and an always-visible basket. Bolovyapaari uses its own visual identity and live local catalogue rather than copied brand assets or invented offers.
 
-Yet taking orders, checking stock and coordinating replenishment can still involve calls, messages and manual updates.
+<p align="center">
+  <img src="docs/assets/bolovyapaari-flow.svg" alt="Animated Bolovyapaari customer, kirana and distributor workflow" width="900" />
+</p>
 
-**Bolovyapaari explores a simpler interface: conversation.**
+## Features in the current prototype
 
-The product direction is a connected platform with dedicated experiences for three stakeholders:
+- Separate customer, kirana shopkeeper and distributor views with server-validated role sessions.
+- A sample catalogue and shared PostgreSQL inventory for Sri Lakshmi Stores and Bengaluru Wholesale Suppliers.
+- Customer basket, delivery or pickup selection, price calculation and an explicit order confirmation step.
+- Shopkeeper order accept/decline, inventory, low-stock indicators, daily order summary and supplier replenishment requests.
+- Distributor stock confirmation, quantity proposal, dispatch and tracking code.
+- Explicit shopkeeper approval before a proposed wholesale quantity changes the purchase order.
+- Transactional stock changes, duplicate customer-order prevention and activity logging.
+- Customer voice shopping with local Whisper speech input and browser speech output in English (India) and Kannada (India), plus a typed-command fallback.
+- Local dashboard sync through six-second polling. The UI labels this as demo sync.
+- Responsive layouts, lightweight animations, Tailwind CSS, Lucide icons and Framer Motion.
+- Grocery-first customer storefront with catalogue search, category filters, stock-aware product cards and a sticky basket.
 
-| Stakeholder | Intended experience |
-|---|---|
-| **Customer** | Discover products, speak an order, review a cart and confirm it. |
-| **Kirana / Retailer** | Manage incoming orders, product availability and replenishment needs. |
-| **Distributor** | Receive retailer stock requirements and coordinate supply. |
+## Technology
 
-The long-term goal is not to add a chatbot to grocery shopping. It is to connect everyday commerce workflows across all three stakeholders.
+- Next.js 16, React 19 and TypeScript
+- Tailwind CSS, Lucide React and Framer Motion
+- PostgreSQL 16, accessed through the `pg` library
+- Docker Compose with a persistent PostgreSQL volume
+- Local faster-whisper through a Python FastAPI service for microphone recognition; browser SpeechSynthesis for spoken responses
 
-## What makes it different?
+## Start with Docker
 
-- **Voice-first interaction:** Reduce dependence on typing and complex forms for common grocery actions.
-- **Local-language direction:** Start with English and Kannada; code-switching is an important challenge to solve.
-- **Connected workflow:** Design around customer ordering, retailer fulfilment and distributor replenishment.
-- **Local speech-processing approach:** The current architecture is designed around self-hosted Whisper rather than a mandatory per-minute voice API.
+From the repository root, run:
 
-These are product goals, not proven market advantages. They need validation with real stores and customers.
+```sh
+docker compose up --build
+```
 
-## Current build snapshot
+Open [http://localhost:3000](http://localhost:3000). Compose starts PostgreSQL, waits for its health check, initializes the schema and sample records, then starts the application. The application is also marked healthy after its HTTP check succeeds.
 
-> **Honest status:** The application has been developed in a local working environment, but this remote GitHub repository currently contains project documentation rather than the complete application source code.
+To stop the containers while keeping demo data:
 
-### Implemented in local development
+```sh
+docker compose down
+```
 
-- Next.js application structure with customer, retailer and distributor dashboard experiences.
-- Customer product catalogue and draft-cart workflow.
-- Voice-command parsing for basic grocery intents.
-- Product matching against the catalogue.
-- English and Kannada command handling in application logic.
-- Existing order review and confirmation flow.
-- Integration path from speech transcription to the customer command handler.
+To reset the local demo dataset and start fresh, remove the demo database volume, then start Compose again:
 
-### In progress / not yet verified
+```sh
+docker compose down -v
+docker compose up --build
+```
 
-- Reliable startup of the local Python Whisper service on the target Windows environment.
-- End-to-end microphone recording and real Whisper transcription.
-- Real-world English and Kannada accuracy, including Bengaluru-style Kannada-English code-switching.
-- Complete customer → retailer → distributor order lifecycle.
-- Live inventory synchronisation across roles.
+The `-v` option deletes the local demo database and its orders. It does not remove project files.
 
-Automated voice-flow tests, TypeScript type checking and a production build were reported as passing during development. **Real microphone transcription has not yet been verified in the current environment.** See [Development Status](docs/DEVELOPMENT_STATUS.md).
+## Demo accounts
 
-## How the voice flow is designed
+Choose an account on the welcome screen. No password is used in demo mode.
 
-<pre>
-Customer speaks
-      |
-      v
-Browser records audio
-      |
-      v
-Next.js transcription API
-      |
-      v
-Local Python speech service
-(FastAPI + Faster-Whisper)
-      |
-      v
-Transcript returned to app
-      |
-      v
-Customer command parser
-      |
-      v
-Product catalogue + stock/price checks
-      |
-      v
-Draft cart → customer review → confirmation
-</pre>
+| Role | Demo account |
+| --- | --- |
+| Customer | Ananya Rao |
+| Kirana shopkeeper | Ramesh Shetty — Sri Lakshmi Stores |
+| Distributor | Bengaluru Wholesale Team — Bengaluru Wholesale Suppliers |
 
-The speech service is a separate process. The browser should not call the Python service directly or receive its authentication token. The Next.js server is the intended boundary between the client and speech service.
+For a quick end-to-end walkthrough, place an order as Ananya, accept it as Ramesh, create a flour replenishment request, offer a reduced quantity as the distributor, approve it as Ramesh, dispatch it, and confirm receipt.
 
-## Technology direction
+## Project structure
 
-| Layer | Technology | Responsibility |
-|---|---|---|
-| Web application | Next.js, React, TypeScript | Role-based user experiences and application routes |
-| Data | PostgreSQL | Structured product, order and inventory data |
-| Speech service | Python, FastAPI, Uvicorn | Local transcription service |
-| Speech model | Faster-Whisper | Speech-to-text inference |
-| Initial languages | English, Kannada | First language targets |
+```text
+src/
+  app/
+    api/                  Role-checked session, dashboard and commerce endpoints
+    globals.css           Responsive design system and UI styles
+    layout.tsx            App metadata and root layout
+    page.tsx              App entry point
+  components/
+    dashboard-client.tsx  Role views and client-side voice/text interactions
+  lib/
+    customer-voice-commands.ts  Bilingual command parsing and cart draft actions
+    speech-to-text/       Whisper provider interface and local transcription client
+    activity.ts           Audit activity helper
+    auth/                 Signed local demo sessions and role checks
+    db.ts                 PostgreSQL pool and transaction helper
+db/
+  init/                   Ordered schema, seed and catalogue alias scripts
+speech-service/           Local CPU faster-whisper service and API tests
+scripts/
+  verify-demo-workflow.mjs  End-to-end API workflow check
+docs/                     Demo guide, architecture, project status and speech setup
+docs/assets/              Animated SVG workflow illustration
+Idea.docx                 Original project idea
+design .app/              Project design brief
+Dockerfile
+docker-compose.yml
+.dockerignore
+.env.example
+```
 
-The exact deployment topology, database hosting provider and production infrastructure remain subject to validation.
+## Data model and safety
 
-## Roadmap
+The SQL schema defines users, stores, distributors, products, inventory, carts, orders, order items, purchase orders, deliveries and activity logs. Store and warehouse stock are separate inventory locations. Order line prices are stored with the order so later catalogue changes do not rewrite its total.
 
-| Phase | Focus | Intended outcome |
-|---|---|---|
-| **01 — Stabilise voice** | Start Whisper reliably; test real audio; improve errors and latency | Verified speech-to-command flow |
-| **02 — Connect commerce** | Customer orders, retailer acceptance and distributor replenishment | End-to-end order lifecycle |
-| **03 — Synchronise stock** | Inventory updates, low-stock signals and order history | Consistent availability |
-| **04 — Pilot locally** | Observe stores, measure usability and iterate | Evidence-led improvements |
-| **05 — Expand carefully** | Improve language support and repeatable onboarding | Neighbourhood-by-neighbourhood growth |
+The local demo signs an HTTP-only role session after a user chooses one of the seeded demo accounts. API routes enforce the role before accepting writes. Order creation checks catalogue stock and uses a unique request ID. Shop acceptance decrements inventory in a transaction. Distributor proposals remain separate from the requested quantity until the shopkeeper approves them. Dispatch and receipt update warehouse, delivery and store inventory within transactions.
 
-See the [detailed roadmap](docs/ROADMAP.md). Proposed pilot sizes and success measures are planning targets, not achieved traction.
+## Configuration
 
-## Go-to-market direction
+The Compose stack uses safe local defaults and works without `.env`. To customize local values, copy `.env.example` to `.env` before starting Compose. Do not put production credentials in this demo configuration.
 
-Bolovyapaari is planned as a Bengaluru-first product:
+The current prototype runs in `DEMO_MODE=true`. The `SUPABASE_*`, `GEMINI_API_KEY` and `OPENAI_API_KEY` fields in `.env.example` are reserved placeholders; this version does not call those services. It uses local signed demo sessions, PostgreSQL, deterministic catalogue matching and polling instead. Local PostgreSQL is PostgreSQL-compatible but does not provide Supabase Auth or Supabase Realtime.
 
-1. Interview kirana shopkeepers and observe current order and replenishment workflows.
-2. Validate the most painful tasks before adding more features.
-3. Run a small pilot with a limited number of stores and distributors.
-4. Measure order completion time, voice-command success, stock accuracy and repeat usage.
-5. Expand only when the pilot demonstrates clear value.
+## Voice capabilities and limitations
 
-Read the [Go-to-Market Plan](docs/GO_TO_MARKET.md).
+Customer and business voice input use local faster-whisper only. The browser records audio, sends it to the authenticated Next.js endpoint, and Next.js forwards it to the local FastAPI speech service. English (`en-IN`) and Kannada (`kn-IN`) locales are supported. Speech output uses browser `SpeechSynthesis` when an appropriate system voice is available; otherwise the response remains visible as text. Typed requests remain available when microphone capture or transcription fails. The application does not silently switch speech recognition providers.
 
-## Repository guide
+Whisper requires Python 3.11 or 3.12, a private `SPEECH_SERVICE_TOKEN` in `.env`, and the local model download on first startup. CPU INT8 is the default and no GPU or CUDA installation is required. See [docs/speech-to-text.md](docs/speech-to-text.md) for the Windows setup and test commands.
 
-| Document | What it covers |
-|---|---|
-| [Product Overview](docs/PRODUCT_OVERVIEW.md) | Problem, users, solution, scope and principles |
-| [Architecture](docs/ARCHITECTURE.md) | Components, voice flow, trust boundaries and data flow |
-| [Development Status](docs/DEVELOPMENT_STATUS.md) | Implemented work, unverified integration and repository limitations |
-| [Roadmap](docs/ROADMAP.md) | Phased implementation plan and validation gates |
-| [Dependencies & Risks](docs/DEPENDENCIES_AND_RISKS.md) | Models, APIs, cost drivers, availability risks and mitigations |
-| [Go-to-Market](docs/GO_TO_MARKET.md) | Bengaluru pilot, onboarding, channels and metrics |
-| [Contributing](CONTRIBUTING.md) | How to propose changes and report issues |
+### Start local Whisper on Windows
 
-## Project principles
+1. Install Python 3.11 or 3.12 from python.org.
+2. Open PowerShell in this project folder. Confirm `.env` has a private `SPEECH_SERVICE_TOKEN`; do not share or paste its value into source code.
+3. Start the local speech service:
 
-- **Useful before impressive:** Solve a real workflow before adding AI for its own sake.
-- **Honest progress:** Clearly label shipped, in-progress and planned capabilities.
-- **Human confirmation:** Voice prepares actions; consequential orders remain reviewable and confirmable.
-- **Privacy by design:** Keep secrets server-side and minimise unnecessary audio retention.
-- **Field validation:** Treat shopkeeper feedback and measured pilot outcomes as the source of truth.
+   ```powershell
+   .\scripts\start-speech-service.ps1
+   ```
 
----
+   The script creates/reuses `speech-service/.venv`, installs dependencies, and downloads the small multilingual model on its first run. It runs CPU-only at `127.0.0.1:8001` by default. Leave this terminal open.
+4. In another PowerShell window, start the Next.js app with `npm run dev`, then open `http://localhost:3000` and sign in as a customer.
 
-## Things that still need to be fixed
+The browser sends one audio upload after recording stops. It does not poll the speech-service health endpoint when the microphone is clicked. Python speech tests and service troubleshooting are documented in [docs/speech-to-text.md](docs/speech-to-text.md).
 
-This is the active project checklist. These are known gaps or work that must be verified—not completed features.
+The shopkeeper and distributor assistants return data-driven local demo responses. They do not represent a live Gemini or OpenAI integration. The demo uses polling rather than live Supabase Realtime. Payments, external delivery providers, production authentication and hosted Supabase configuration are not implemented.
 
-- [ ] **Publish the actual application source code.** This remote repository is currently documentation-first and does not yet contain the local Next.js/Python application.
-- [ ] **Make Windows Whisper startup reproducible.** Fix Python interpreter discovery so a genuine Python 3.11+ installation is selected instead of incorrectly rejecting the WindowsApps alias.
-- [ ] **Verify speech-service setup end to end.** Create or reuse the virtual environment, install dependencies and start FastAPI/Uvicorn on the configured local port.
-- [ ] **Verify token handling.** Confirm the same private service token is configured on the Next.js server and Python service. Never commit environment files or print token values.
-- [ ] **Test real microphone transcription.** Confirm one recording produces one transcription request and a usable transcript.
-- [ ] **Validate English and Kannada audio.** Test varied speakers, accents, quantities, product names and noisy shop conditions. Add explicit Kannada-English code-switching tests.
-- [ ] **Harden product matching.** Handle aliases, spelling variation, quantity units, ambiguous products, unavailable stock and price changes.
-- [ ] **Complete the retailer workflow.** Ensure customer orders appear reliably and can be accepted, rejected or fulfilled.
-- [ ] **Complete the distributor workflow.** Connect retailer replenishment requests to distributor-side order handling.
-- [ ] **Implement consistent inventory updates.** Define stock ownership, update rules, concurrency handling and low-stock behaviour.
-- [ ] **Add operational safeguards.** Add request limits, timeouts, safe retries, structured logs without secrets and clear service-unavailable messages.
-- [ ] **Add deployment and CI checks.** Document supported environments and automate linting, type checking, tests and build verification.
-- [ ] **Run a Bengaluru field pilot.** Validate willingness to use the product, operational benefit, language preference and sustainable pricing.
+## Build and workflow verification
 
-<div align="center">
+```sh
+npm install
+npm run build
+npm run verify:demo
+```
 
-**Bolovyapaari — Customer × Kirana × Distributor**
+`verify:demo` calls the running app at `http://localhost:3000` and creates a customer order and purchase-order workflow in the demo database. Run the Docker reset commands above if you want to return to the original sample dataset.
 
-*Making neighbourhood commerce more conversational and connected.*
+## Project documents
 
-<img src="https://capsule-render.vercel.app/api?type=waving&section=footer&height=110&color=0:164E63,50:0D9488,100:0F766E" width="100%" alt="Animated footer wave"/>
+- [Architecture and data boundaries](docs/ARCHITECTURE.md)
+- [Product overview](docs/PRODUCT_OVERVIEW.md)
+- [Development status and verification](docs/DEVELOPMENT_STATUS.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Dependencies and risks](docs/DEPENDENCIES_AND_RISKS.md)
+- [Go-to-market plan](docs/GO_TO_MARKET.md)
+- [Contribution guide](CONTRIBUTING.md)
+- [Current status and production fixes](docs/PROJECT_STATUS.md)
+- [Under-three-minute demo script](docs/DEMO_SCRIPT.md)
+- [End-to-end demo checklist](docs/DEMO_CHECKLIST.md)
+- [Pitch outline](docs/PITCH_OUTLINE.md)
+- [Optional local Whisper setup](docs/speech-to-text.md)
+- [Original project idea](Idea.docx)
+- [Design brief](<design .app/BOLOVYAPAARI.docx>)
 
-</div>
+## Fixes still needed before launch
+
+- [ ] Replace demo role selection with production customer/store authentication and membership management.
+- [ ] Configure hosted database operations, migrations, backups, monitoring and recovery.
+- [ ] Verify local Whisper startup and actual microphone-to-transcript flow on supported Windows setups; validate Kannada and English with target speakers and devices.
+- [ ] Add production security review, rate limits, operational alerting and privacy/retention policies.
+- [ ] Add browser end-to-end and accessibility checks across desktop and mobile breakpoints.
+- [ ] Integrate real payment, delivery and notification providers after choosing their contracts.
+- [ ] Run a small Bengaluru kirana pilot and measure order completion, stock accuracy and repeat usage.
+
+See [Project status and next fixes](docs/PROJECT_STATUS.md) and [Development status](docs/DEVELOPMENT_STATUS.md) for implementation notes and limitations.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

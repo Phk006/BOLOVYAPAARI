@@ -1,53 +1,48 @@
-# Architecture & Data Flow
+# Project architecture
 
-## Intended architecture
+Bolovyapaari is a local, role-based commerce prototype. One Next.js app serves customer, kirana shopkeeper and distributor screens. The app routes enforce the role for each operation and use PostgreSQL as the shared source of catalogue, inventory, cart, order, replenishment and activity data.
 
-The application is designed as a web commerce platform with a separate local speech-to-text service.
+## Request path
 
-| Component | Technology direction | Responsibility |
-|---|---|---|
-| Client and dashboards | Next.js, React, TypeScript | Customer, retailer and distributor experiences |
-| Application API | Next.js API routes | Authentication, validation and commerce actions |
-| Data layer | PostgreSQL | Product, cart/order and inventory records |
-| Speech service | Python, FastAPI, Uvicorn | Accept audio from the application server and return transcription |
-| Speech model | Faster-Whisper | Local speech-to-text inference |
+```text
+Browser dashboard
+       │
+       ├── Customer voice / typed command ──> command parser ──> existing cart actions
+       │
+       └── Customer, shopkeeper or distributor action
+                         │
+                         ▼
+                authenticated Next.js API route
+                         │
+                         ▼
+               PostgreSQL transaction / query
+                         │
+                         ▼
+                 refreshed role dashboard
+```
 
-This describes the intended architecture based on development work. The complete source code and deployment configuration still need to be published in this repository.
+Voice transcription is a separate local service boundary: the browser records only while the user is speaking, the Next.js transcription route authenticates the request and forwards it to the optional local FastAPI/faster-whisper service. The transcript then enters the same customer command path as typed text. Browser SpeechSynthesis is an optional output; visible text remains the fallback.
 
-## Voice-to-cart sequence
-1. Customer selects a language and starts recording.
-2. Browser captures audio.
-3. Browser sends recorded audio to the Next.js transcription endpoint.
-4. Next.js validates the request and authenticates its server-to-server request to the speech service.
-5. Python service runs Faster-Whisper and returns a transcript.
-6. Next.js passes the transcript to the customer command parser.
-7. Parser identifies intent and extracts product and quantity information.
-8. Product matching checks the catalogue and relevant stock/price data.
-9. Application updates a draft cart.
-10. Customer reviews and confirms through the existing order workflow.
+## Main directories
 
-## Trust boundaries
-- Browser must never receive the private speech-service token.
-- Speech service should not be publicly exposed without explicit authentication and deployment design.
-- Secrets belong in environment variables or a secret manager, never in source control.
-- Logs must not include tokens or unnecessary raw audio/transcripts.
-- Validate file size, media type, duration and request rate before inference.
+- `src/app/api/`: role-checked session, dashboard, catalogue and commerce endpoints.
+- `src/components/`: responsive role dashboards and reusable voice interface.
+- `src/lib/auth/`: signed local demo session and role authorization helpers.
+- `src/lib/speech-to-text/`: provider contract and local Whisper client.
+- `db/init/`: ordered PostgreSQL schema and sample catalogue setup.
+- `speech-service/`: optional local Python transcription service.
+- `scripts/`: voice parser tests, speech-service helpers and demo workflow verification.
+- `docs/`: demo materials, speech setup, project status and this architecture note.
 
-## Reliability requirements
-- A recording should result in one intentional transcription request.
-- No pre-recording health request should be required to start recording.
-- Timeouts and service-unavailable errors should be understandable.
-- A transcription failure must not mutate the cart.
-- Product ambiguity should request clarification rather than silently choosing.
-- Order placement must remain behind review and confirmation.
+## Data and safety boundaries
 
-## Deployment considerations
-The current development direction uses a local Python service, with Next.js acting as the client-facing gateway. For production, decide whether inference runs on a managed compute instance, dedicated worker or private service. Evaluate latency, concurrent users, model memory, availability, data retention and cost before selecting a topology.
+- Catalogue prices and availability come from the database; the storefront does not hardcode sale prices.
+- Customer order creation requires review and explicit confirmation.
+- Shop stock decreases when the shopkeeper accepts a customer order.
+- A distributor quantity proposal remains pending until the shopkeeper approves it.
+- Transactional operations and role checks remain on the server.
+- Local demo role selection is not production identity verification.
 
-## Architecture decisions still to document
-- Exact request/response schema and supported audio formats.
-- Authentication header and token rotation procedure.
-- Audio retention and deletion policy.
-- Database schema and transaction boundaries.
-- Order state machine and inventory reservation strategy.
-- Production hosting and monitoring design.
+## Local runtime
+
+`docker compose up --build` starts PostgreSQL and the Next.js app without optional provider credentials. Whisper runs separately on the host when configured; it is not required for loading the main screen or using text and catalogue controls. See [speech-to-text.md](speech-to-text.md) for its optional setup.

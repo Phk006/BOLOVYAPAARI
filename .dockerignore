@@ -1,0 +1,16 @@
+node_modules
+.venv
+.models
+__pycache__
+*.pyc
+.next
+.git
+.env
+.env.*
+!.env.example
+npm-debug.log*
+Dockerfile*
+docker-compose*.yml
+docker-compose*.yaml
+README.md
+Idea.docx

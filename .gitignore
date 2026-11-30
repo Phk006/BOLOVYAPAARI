@@ -6,28 +6,30 @@
 *.pem
 *.key
 
-# Node
+# Node and Next.js
 node_modules/
 .next/
+.next-*/
 out/
+build/
 dist/
 coverage/
+*.tsbuildinfo
 npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
-# Python
-__pycache__/
-*.py[cod]
+# Python and local Whisper assets
 .venv/
 venv/
+.models/
+models/
+model-cache/
+__pycache__/
+*.py[cod]
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
-
-# Whisper models and generated audio
-models/
-model-cache/
 *.wav
 *.mp3
 *.m4a
