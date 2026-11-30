@@ -1,3 +1,22 @@
+<!-- Animated project identity. These remote SVGs are decorative; the project remains usable if they are unavailable. -->
+<div align="center">
+  <img src="https://capsule-render.vercel.app/api?type=waving&height=230&color=0:0F766E,50:0D9488,100:164E63&text=BOLOVYAPAARI&fontColor=FFFFFF&fontSize=54&fontAlignY=38&desc=Customer%20%C3%97%20Kirana%20%C3%97%20Distributor&descAlignY=59&descSize=19&animation=fadeIn" width="100%" alt="Animated Bolovyapaari banner" />
+  <br />
+  <img src="https://readme-typing-svg.demolab.com?font=Space+Grotesk&weight=600&size=21&pause=1300&color=0D9488&center=true&vCenter=true&width=780&lines=Speak+naturally.+Shop+locally.;One+connected+workflow+for+customers%2C+kiranas+and+distributors.;Built+for+the+voice+of+neighbourhood+commerce." alt="Animated project tagline" />
+  <br /><br />
+  <a href="#the-idea">The idea</a> ·
+  <a href="#features-in-the-current-prototype">Prototype</a> ·
+  <a href="#start-with-docker">Run locally</a> ·
+  <a href="#project-documents">Documentation</a> ·
+  <a href="#fixes-still-needed-before-launch">What's next</a>
+  <br /><br />
+  <img src="https://img.shields.io/badge/status-working%20demo-0D9488?style=for-the-badge" alt="Working demo status" />
+  <img src="https://img.shields.io/badge/stack-Next.js%20%7C%20PostgreSQL%20%7C%20Whisper-164E63?style=for-the-badge" alt="Technology stack" />
+  <img src="https://img.shields.io/badge/languages-English%20%2B%20Kannada-0F766E?style=for-the-badge" alt="Initial language support" />
+</div>
+
+---
+
 # Bolovyapaari
 
 **India’s voice-first local commerce network** connects neighbourhood customers, kirana stores and distributors through one shared grocery and replenishment workflow.
